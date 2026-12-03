@@ -1,0 +1,31 @@
+{
+	"required": true,
+	"package": "net.reysen.manhunt.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixinextras": {
+		"minVersion": "0.5.0"
+	},
+	"mixins": [
+		"AbstractContainerMenuMixin",
+		"BaseFireBlockMixin",
+		"BundleContentsMixin",
+		"EndPortalBlockMixin",
+		"LivingEntityWaypointMixin",
+		"NetherPortalBlockMixin",
+		"PlayerMixin",
+		"ServerCommonPacketListenerImplMixin",
+		"ServerGamePacketListenerImplMixin",
+		"ServerLevelMixin",
+		"ServerPlayerMixin",
+		"SlotMixin",
+		"TeleportTransitionMixin",
+		"TheEndGatewayBlockEntityMixin",
+		"WaypointConnectionMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

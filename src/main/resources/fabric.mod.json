@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "manhunt",
+	"version": "${version}",
+	"name": "Manhunt",
+	"description": "Server-side Manhunt minigame (runners vs hunters) for vanilla clients.",
+	"authors": ["reysen"],
+	"contact": {
+		"sources": "https://github.com/doggylover314/manhunt-fabric"
+	},
+	"license": "MIT",
+	"environment": "server",
+	"entrypoints": {
+		"main": ["net.reysen.manhunt.Manhunt"]
+	},
+	"mixins": ["manhunt.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
