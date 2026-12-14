@@ -144,10 +144,10 @@ These need real clients; everything else was checked on a headless server (see b
 
 ## What was tested headlessly
 
-This was done for version 1.0.0 on 26.3 and has not been repeated for 1.1.0 on 26.4 (see [Porting notes](#porting-notes)). A Fabric 26.3 dedicated server (official launcher, Loader 0.20.1, Fabric API 0.168.0+26.3, `-Xmx2G`, `online-mode=false`) was started with the mod and driven through the console:
+A Fabric 26.4 dedicated server (Fabric server launcher from meta.fabricmc.net, Loader 0.20.1, Fabric API 0.169.4+26.4, Java 25, `-Xmx2G`, `online-mode=false`, `pause-when-empty-seconds=0`) was started with mod version 1.1.0 and driven through the console. The same list was checked for 1.0.0 on 26.3 (Fabric API 0.168.0+26.3).
 
 - the mod and its bundled libraries load, and with `-Dmanhunt.mixinAudit=true` every mixin target is force-loaded without an error;
-- `manhunt:lobby` is created, and the platform blocks are where they should be;
+- `manhunt:lobby` is created, and the platform blocks are where they should be (checked with `execute in manhunt:lobby if block ...` after `forceload add 0 0`, since the lobby chunk is not loaded without players);
 - `/manhunt` is registered with all subcommands; without players `/manhunt start` refuses with "at least 1 runner is needed";
 - `/manhunt start force` generates a game set (`game1_overworld`, `game1_nether`, `game1_end`), finds a spawn, runs the head start and releases the hunters; with no runners online the 5 minute offline rule ends the game with "Hunters win!" and a summary;
 - `/manhunt stop` and `/manhunt lobby` work; the previous game's folders are deleted when the next game starts, and on a clean stop;
@@ -202,11 +202,11 @@ Checked without changes:
 
 - Every mixin target method and shadowed member has the same signature in 26.4, and every `INVOKE`/`FIELD` injection point (`handleCustomClickAction`, `handlePlayerAction`, `handleContainerClick`, `makeWaypointConnectionWith`, the three `isBroken` methods, `dropEquipment`, `getBaseExperienceReward`, `restoreFrom`, `getPortalPosition`, `ServerLevel#<init>`) is present with the same number of matches as in 26.3. This was checked by comparing the 26.3 and 26.4 bytecode with `javap`.
 - `./gradlew clean build` passes and all 38 unit tests pass.
+- A 26.4 dedicated server started with `-Dmanhunt.mixinAudit=true` logs "Mixin audit finished" with no errors, so every injection applies. The rest of the headless console test (see [What was tested headlessly](#what-was-tested-headlessly)) also passes on 26.4.
 
 Not verified for 26.4:
 
-- The mod has not been started on a 26.4 server, so the `-Dmanhunt.mixinAudit=true` startup check and the headless console test above have not been rerun.
-- Nothing has been tested with real 26.4 clients (the manual checklist is still open).
+- Nothing has been tested with real 26.4 clients (the manual checklist is still open). That includes the one changed line: the "Runners win" sound only plays to connected players, and no runner win happened in the headless test.
 - The implementation notes above were written for 26.3. The classes and gamerules they name (`CompassAngleState`, `locator_bar`, `keep_inventory`, `pause-when-empty-seconds`) still exist in 26.4, but the client and server behaviour they describe has not been re-tested.
 
 ### Porting to the next version
