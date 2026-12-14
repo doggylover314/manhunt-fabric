@@ -207,7 +207,7 @@ Checked without changes:
 Not verified for 26.4:
 
 - Nothing has been tested with real 26.4 clients (the manual checklist is still open). That includes the one changed line: the "Runners win" sound only plays to connected players, and no runner win happened in the headless test.
-- The implementation notes above were written for 26.3. The classes and gamerules they name (`CompassAngleState`, `locator_bar`, `keep_inventory`, `pause-when-empty-seconds`) still exist in 26.4, but the client and server behaviour they describe has not been re-tested.
+- The implementation notes above were written for 26.3. What they name still exists in 26.4 (the `CompassAngleState` class, the `locator_bar` and `keep_inventory` gamerules, the `waypoint_transmit_range` and `waypoint_receive_range` attributes, the `the_void` biome and the `pause-when-empty-seconds` server property), but the client and server behaviour they describe has not been re-tested.
 
 ### Porting to the next version
 
