@@ -1331,7 +1331,7 @@ public final class GameManager {
 			title(player, titleText, Component.literal(reason).withStyle(ChatFormatting.GRAY));
 		}
 		if (winner == Winner.RUNNERS) {
-			broadcastSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F);
+			broadcastSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE.value(), 1.0F);
 		} else if (winner == Winner.HUNTERS) {
 			broadcastSound(SoundEvents.ENDER_DRAGON_GROWL, 1.0F);
 		}

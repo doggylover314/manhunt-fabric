@@ -1,6 +1,6 @@
 # Manhunt (Fabric, server-side)
 
-A Manhunt minigame for Minecraft Java 26.3. Runners try to beat the game (or reach another goal) while hunters chase them with a tracking compass. Everything runs on the server: players join with a plain vanilla client, no client mod and no resource pack. Settings live in a chest-menu GUI, and the two text inputs (seed and goal item) use vanilla dialogs.
+A Manhunt minigame for Minecraft Java 26.4. Runners try to beat the game (or reach another goal) while hunters chase them with a tracking compass. Everything runs on the server: players join with a plain vanilla client, no client mod and no resource pack. Settings live in a chest-menu GUI, and the two text inputs (seed and goal item) use vanilla dialogs.
 
 Each game gets a fresh overworld, Nether and End generated at runtime (optionally from a chosen seed). Between games everyone waits on a small floating platform in a void lobby dimension. Vanilla mechanics are left alone apart from the few hooks the features need (listed under [Mixins](#mixins)).
 
@@ -8,19 +8,19 @@ Each game gets a fresh overworld, Nether and End generated at runtime (optionall
 
 | Component | Version | Source |
 |---|---|---|
-| Minecraft | 26.3 | meta.fabricmc.net game versions |
+| Minecraft | 26.4 | meta.fabricmc.net game versions |
 | Java | 25 | required by 26.x (fabricmc.net template) |
 | Fabric Loader | 0.20.1 | meta.fabricmc.net, latest stable |
-| Fabric API | 0.168.0+26.3 | maven.fabricmc.net, latest for 26.3 |
-| Fabric Loom | 1.19.7 (`net.fabricmc.fabric-loom`, non-remapping) | maven.fabricmc.net, latest 1.19 release |
+| Fabric API | 0.169.4+26.4 | maven.fabricmc.net, the 26.4 release build (not `+26.4.1`) |
+| Fabric Loom | 1.19.7 (`net.fabricmc.fabric-loom`, non-remapping) | maven.fabricmc.net, latest 1.19 release; Fabric's 26.4 example mod is also on 1.19 |
 | Gradle | 9.8.2 (wrapper) | fabricmc.net template |
-| Fantasy | 0.8.4+26.3 (bundled) | maven.nucleoid.xyz, runtime dimensions |
-| fabric-permissions-api | 0.7.2 (bundled) | Maven Central, `manhunt.admin` permission |
+| Fantasy | 0.8.5+26.4 (bundled) | maven.nucleoid.xyz, runtime dimensions |
+| fabric-permissions-api | 0.7.2 (bundled) | Maven Central, latest; declares `minecraft >=26.1`. `manhunt.admin` permission |
 | JUnit | 6.1.3 (tests only) | Maven Central |
 
 ## Install
 
-1. Run a Fabric 26.3 dedicated server (Fabric Loader 0.20.1 or newer).
+1. Run a Fabric 26.4 dedicated server (Fabric Loader 0.20.1 or newer).
 2. Put `manhunt-<version>.jar` and Fabric API into `mods/`. Fantasy and fabric-permissions-api are bundled inside the jar, so nothing else is needed.
 3. Start the server. The lobby dimension (`manhunt:lobby`) is created on first start and the world spawn is moved onto its platform, so new players appear there.
 
@@ -104,7 +104,7 @@ On the Roles page, left and right click cycle a player's role (in Random mode a 
 
 ## Manual test checklist
 
-These need real clients; everything else was checked on a headless server (see below). Two or three vanilla 26.3 clients are enough. On a LAN, set `online-mode=false` so the same account can join under different names.
+These need real clients; everything else was checked on a headless server (see below). Two or three vanilla 26.4 clients are enough. On a LAN, set `online-mode=false` so the same account can join under different names.
 
 **Lobby and GUI**
 
@@ -144,7 +144,7 @@ These need real clients; everything else was checked on a headless server (see b
 
 ## What was tested headlessly
 
-A Fabric 26.3 dedicated server (official launcher, Loader 0.20.1, Fabric API 0.168.0+26.3, `-Xmx2G`, `online-mode=false`) was started with the mod and driven through the console:
+This was done for version 1.0.0 on 26.3 and has not been repeated for 1.1.0 on 26.4 (see [Porting notes](#porting-notes)). A Fabric 26.3 dedicated server (official launcher, Loader 0.20.1, Fabric API 0.168.0+26.3, `-Xmx2G`, `online-mode=false`) was started with the mod and driven through the console:
 
 - the mod and its bundled libraries load, and with `-Dmanhunt.mixinAudit=true` every mixin target is force-loaded without an error;
 - `manhunt:lobby` is created, and the platform blocks are where they should be;
@@ -180,7 +180,36 @@ Unit tests (`./gradlew test`) cover settings clamping and stepping, role assignm
 - Settings cannot be changed during a game.
 - If a player's inventory is completely full, a locked item that something tries to drop is lost rather than dropped (the compass is handed out again within a second once there is room).
 
-## Porting to 26.4
+## Porting notes
+
+### 26.3 to 26.4 (mod version 1.1.0)
+
+Dependencies:
+
+- Minecraft 26.3 -> 26.4, and the `minecraft` dependency in `fabric.mod.json` from `~26.3` to `~26.4`.
+- Fabric API 0.168.0+26.3 -> 0.169.4+26.4 (the 26.4 release build; a separate `+26.4.1` build also exists and is not used).
+- Fantasy 0.8.4+26.3 -> 0.8.5+26.4.
+- Fabric Loader stays at 0.20.1 (still the latest).
+- Fabric Loom stays at 1.19.7. Fabric's own 26.4 example mod is on the 1.19 line, and the build works with it.
+- fabric-permissions-api stays at 0.7.2. It is the latest release and its `fabric.mod.json` accepts `minecraft >=26.1`.
+
+API changes that touched the code:
+
+- `SoundEvents.UI_TOAST_CHALLENGE_COMPLETE` is now a `Holder<SoundEvent>` (it was a plain `SoundEvent` in 26.3). `GameManager` now calls `.value()` on it, like it already did for the other holder sounds. This was the only compile error.
+- The `ServerLevel` constructor dropped its `boolean` (debug world) and `long` (biome zoom seed) parameters. 26.4 now computes the biome zoom seed inside the constructor from the same `WorldOptions.seed()` call that `ServerLevelMixin` wraps. For game worlds the wrapped call returns the game seed, which gives the same biome zoom seed Fantasy 0.8.4 passed in on 26.3 (`BiomeManager.obfuscateSeed` of the level's seed). No code change was needed.
+
+Checked without changes:
+
+- Every mixin target method and shadowed member has the same signature in 26.4, and every `INVOKE`/`FIELD` injection point (`handleCustomClickAction`, `handlePlayerAction`, `handleContainerClick`, `makeWaypointConnectionWith`, the three `isBroken` methods, `dropEquipment`, `getBaseExperienceReward`, `restoreFrom`, `getPortalPosition`, `ServerLevel#<init>`) is present with the same number of matches as in 26.3. This was checked by comparing the 26.3 and 26.4 bytecode with `javap`.
+- `./gradlew clean build` passes and all 38 unit tests pass.
+
+Not verified for 26.4:
+
+- The mod has not been started on a 26.4 server, so the `-Dmanhunt.mixinAudit=true` startup check and the headless console test above have not been rerun.
+- Nothing has been tested with real 26.4 clients (the manual checklist is still open).
+- The implementation notes above were written for 26.3. The classes and gamerules they name (`CompassAngleState`, `locator_bar`, `keep_inventory`, `pause-when-empty-seconds`) still exist in 26.4, but the client and server behaviour they describe has not been re-tested.
+
+### Porting to the next version
 
 Version-specific code is kept in a few places:
 
@@ -191,7 +220,7 @@ Version-specific code is kept in a few places:
 
 Steps:
 
-1. Look up the 26.4 versions on https://fabricmc.net/develop and the Maven metadata (Loader, Fabric API, Loom, Fantasy on maven.nucleoid.xyz, fabric-permissions-api on Maven Central) and update `gradle.properties` and the `minecraft` dependency in `fabric.mod.json`.
+1. Look up the new versions on https://fabricmc.net/develop and the Maven metadata (Loader, Fabric API, Loom, Fantasy on maven.nucleoid.xyz, fabric-permissions-api on Maven Central) and update `gradle.properties` and the `minecraft` dependency in `fabric.mod.json`.
 2. Run `./gradlew genSources` and fix compile errors. 26.x has been renaming things (for example colored items moved to `Items.CONCRETE.pick(DyeColor.LIME)`), so search the decompiled sources rather than guessing.
 3. Re-check the mixin targets against the new sources: `NetherPortalBlock#getPortalDestination`, `EndPortalBlock#getPortalDestination`, `BaseFireBlock#inPortalDimension`, `TheEndGatewayBlockEntity#getPortalPosition`, `TeleportTransition#createDefault/missingRespawnBlock`, `ServerPlayer#findRespawnPositionAndUseSpawnBlock/restoreFrom/drop`, `Player#dropEquipment/getBaseExperienceReward`, `WaypointTransmitter#doesSourceIgnoreReceiver` call sites, `ServerLevel#<init>/advanceWeatherCycle`, `ServerCommonPacketListenerImpl#handleCustomClickAction`, `ServerGamePacketListenerImpl#handlePlayerAction/handleContainerClick`, `Slot#mayPlace`, `BundleContents#canItemBeInBundle`, `AbstractContainerMenu#clicked`.
 4. Start a test server with `-Dmanhunt.mixinAudit=true`. That loads every mixin target at startup, so a broken injection fails immediately instead of the first time a player triggers it.
